@@ -1,7 +1,9 @@
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
 
 const CTA = () => {
+  const navigate = useNavigate();
   return (
     <section className="relative py-32 px-6 overflow-hidden transition-colors duration-500">
       {/* 🌊 Single Background Layer with Transition */}
@@ -28,12 +30,12 @@ const CTA = () => {
           powerful dashboard.
         </p>
 
-        <div className="mt-10 flex justify-center gap-4">
+        <div onClick={()=>navigate('/register')} className="mt-10 flex justify-center gap-4">
           <button className="px-8 py-3 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700 transition">
             Get Started
           </button>
 
-          <button className="px-8 py-3 rounded-xl border border-teal-500 text-teal-700 dark:text-teal-300 hover:bg-teal-500/10 transition">
+          <button onClick={()=>navigate('/login')} className="px-8 py-3 rounded-xl border border-teal-500 text-teal-700 dark:text-teal-300 hover:bg-teal-500/10 transition">
             Login
           </button>
         </div>

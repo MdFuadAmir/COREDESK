@@ -1,18 +1,45 @@
 import { useForm } from "react-hook-form";
 import SocialLogin from "./SocialLogin";
 import FloatingInput from "../../Utils/FloatingInput";
-import { NavLink } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
+import { toast } from "react-toastify";
+import useAuth from "../../Hooks/useAuth";
+import useAxios from "../../Hooks/useAxios";
+
 
 const Login = () => {
-  const { register, handleSubmit, reset } = useForm();
+  const { login } = useAuth();
+  const axiosPublic = useAxios();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location?.state?.from || "/";
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
 
-  const onSubmit = (data) => {
-    console.log(data);
-    reset();
+  const onSubmit = async (data) => {
+    try {
+      await login(data.email, data.password);
+      toast.success("Login Successfully");
+      console.log("current user", data);
+      navigate(from, { replace: true });
+      axiosPublic
+        .patch("/users/last-login", {
+          email: data.email,
+          lastLogin: new Date().toISOString(),
+        })
+        .catch((error) => {
+          toast.error(error.message);
+        });
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-100 dark:bg-gray-900">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-100 dark:bg-gray-900 py-24">
       {/* 🌊 Background Gradient Blobs */}
       <div className="absolute inset-0">
         {/* Teal Glow Top */}
@@ -42,6 +69,9 @@ const Login = () => {
             type="email"
             register={register}
           />
+          {errors.email && (
+            <p className="text-red-400 mt-1">{errors.email.message}</p>
+          )}
 
           <FloatingInput
             label="Password"
@@ -49,6 +79,9 @@ const Login = () => {
             type="password"
             register={register}
           />
+          {errors.password && (
+            <p className="text-red-400 mt-1">{errors.password.message}</p>
+          )}
 
           {/* Button */}
           <button
@@ -72,7 +105,10 @@ const Login = () => {
         {/* Footer */}
         <p className="text-sm text-center mt-6 text-slate-500 dark:text-gray-400">
           Don’t have an account?{" "}
-          <NavLink to={'/register'} className="text-teal-600 cursor-pointer hover:underline">
+          <NavLink
+            to={"/register"}
+            className="text-teal-600 cursor-pointer hover:underline"
+          >
             Register
           </NavLink>
         </p>

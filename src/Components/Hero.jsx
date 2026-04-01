@@ -1,7 +1,9 @@
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
 
 const HeroSection = () => {
+  const navigate = useNavigate();
   return (
     <section
       className="relative min-h-screen flex items-center justify-center overflow-hidden bg-linear-to-br 
@@ -29,11 +31,17 @@ const HeroSection = () => {
           </p>
 
           <div className="mt-8 flex gap-4">
-            <button className="px-6 py-3 rounded-xl bg-teal-500 text-white font-medium hover:bg-teal-600 transition shadow-lg">
+            <button
+              onClick={() => navigate("register")}
+              className="px-6 py-3 rounded-xl bg-teal-500 text-white font-medium hover:bg-teal-600 transition shadow-lg"
+            >
               Get Started
             </button>
 
-            <button className="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+            <button
+              onClick={() => navigate("login")}
+              className="px-6 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition"
+            >
               Login
             </button>
           </div>

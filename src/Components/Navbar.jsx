@@ -1,176 +1,157 @@
 import { useState } from "react";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { FiMenu, FiX, FiChevronDown } from "react-icons/fi";
+import { FiMenu, FiX } from "react-icons/fi";
 import Logo from "../Utils/Logo";
+import { assets } from "../assets/assets";
+import { useNavigate } from "react-router";
 
 const menuData = [
-  {
-    title: "Platform",
-    items: [
-      { name: "Dashboard", desc: "Overview of students & activities" },
-      { name: "Analytics", desc: "Insights & performance reports" },
-      { name: "Notifications", desc: "System alerts & updates" },
-      { name: "Settings", desc: "System preferences & configs" },
-      { name: "Profile", desc: "User account management" },
-      { name: "Reports", desc: "Detailed reports & summaries" },
-    ],
-  },
-  {
-    title: "Management",
-    items: [
-      { name: "Students", desc: "Manage student records" },
-      { name: "Teachers", desc: "Assign and manage teachers" },
-      { name: "Batches", desc: "Group students into batches" },
-      { name: "Classes", desc: "Organize class schedules" },
-      { name: "Subjects", desc: "Manage syllabus & subjects" },
-      { name: "Enrollments", desc: "Admissions & registrations" },
-    ],
-  },
-  {
-    title: "Academic",
-    items: [
-      { name: "Attendance", desc: "Track student attendance" },
-      { name: "Results", desc: "Manage exam results" },
-      { name: "Exams", desc: "Create & schedule exams" },
-      { name: "Assignments", desc: "Homework & tasks" },
-      { name: "Grading", desc: "Evaluate performance" },
-      { name: "Progress", desc: "Track student growth" },
-    ],
-  },
-  {
-    title: "Communication",
-    items: [
-      { name: "Messages", desc: "Internal messaging system" },
-      { name: "Announcements", desc: "Broadcast notices" },
-      { name: "Parent Portal", desc: "Connect with parents" },
-      { name: "SMS/Email", desc: "Automated notifications" },
-      { name: "Feedback", desc: "Collect feedback" },
-      { name: "Support", desc: "Help & support center" },
-    ],
-  },
-  {
-    title: "Tools",
-    items: [
-      { name: "Timetable", desc: "Class scheduling" },
-      { name: "Calendar", desc: "Events & schedule" },
-      { name: "Fee Management", desc: "Handle payments" },
-      { name: "Library", desc: "Manage resources" },
-      { name: "Documents", desc: "File storage system" },
-      { name: "Integrations", desc: "Third-party tools" },
-    ],
-  },
+  { name: "Home", path: "/" },
+  { name: "About", path: "/about" },
+  { name: "Notice", path: "/notice" },
+  { name: "Gallery", path: "/gallery" },
+  { name: "Contact", path: "/contact" },
 ];
 
 const Navbar = () => {
   const [openMobile, setOpenMobile] = useState(false);
-  const [active, setActive] = useState(null);
+  const [openProfile, setOpenProfile] = useState(false);
+
+  const navigate = useNavigate();
+
+  // 🔐 fake auth (later replace with real)
+  const user = true;
 
   return (
     <nav className="fixed w-full top-0 z-50 backdrop-blur-xl bg-white/70 dark:bg-[#020617]/70 border-b border-slate-200 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        {/* Logo */}
         <Logo />
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-10">
+        <div className="hidden md:flex items-center gap-8">
           {menuData.map((menu, i) => (
-            <div
+            <button
               key={i}
-              className="relative"
-              onMouseEnter={() => setActive(i)}
-              onMouseLeave={() => setActive(null)}
+              onClick={() => navigate(menu.path)}
+              className="text-slate-700 dark:text-slate-300 hover:text-teal-600 transition"
             >
-              <div className="flex items-center gap-1 cursor-pointer text-slate-700 dark:text-slate-300 hover:text-teal-600">
-                {menu.title}
-                <FiChevronDown size={14} />
-              </div>
+              {menu.name}
+            </button>
+          ))}
+        </div>
 
-              {/* Mega Menu */}
+        {/* 🧑 Profile Dropdown (Desktop Only) */}
+        <div className="hidden md:flex items-center gap-4 relative">
+          {user ? (
+            <div
+              className="relative"
+              onMouseEnter={() => setOpenProfile(true)}
+              onMouseLeave={() => setOpenProfile(false)}
+            >
+              <img
+                src={assets.profile}
+                alt=""
+                className="w-10 h-10 rounded-full cursor-pointer border-2 border-teal-500"
+              />
+
               <AnimatePresence>
-                {active === i && (
+                {openProfile && (
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 20 }}
-                    className="absolute top-10 left-0 w-110 p-6 rounded-2xl 
-                    bg-white dark:bg-slate-900 
-                    shadow-2xl border border-slate-200 dark:border-slate-700"
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute right-0 mt-3 w-48 rounded-xl 
+                    bg-slate-300/80 dark:bg-gray-800/80 backdrop-blur-lg
+                    border border-slate-300 dark:border-gray-700 shadow-lg p-3"
                   >
-                    <div className="grid grid-cols-2 gap-4">
-                      {menu.items.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition"
-                        >
-                          <p className="font-medium text-slate-800 dark:text-white">
-                            {item.name}
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            {item.desc}
-                          </p>
-                        </div>
-                      ))}
+                    <div className="flex flex-col gap-2 text-sm space-y-3">
+                      <button
+                        onClick={() => navigate("dashboard")}
+                        className="text-left hover:text-teal-600 dark:text-white"
+                      >
+                        Dashboard
+                      </button>
+
+                      <button
+                        onClick={() => navigate("profile")}
+                        className="text-left hover:text-teal-600 dark:text-white"
+                      >
+                        Profile
+                      </button>
+
+                      <button
+                        onClick={() => navigate("settings")}
+                        className="text-left hover:text-teal-600 dark:text-white"
+                      >
+                        Settings
+                      </button>
+
+                      <div className="border-t border-slate-300 dark:border-gray-700 my-2"></div>
+
+                      <button className="text-left text-red-500 hover:opacity-80">
+                        Logout
+                      </button>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
-          ))}
-        </div>
-
-        {/* Right Buttons */}
-        <div className="hidden md:flex items-center gap-4">
-          <button className="text-slate-700 dark:text-slate-300 hover:text-teal-600">
-            Login
-          </button>
-          <button className="px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition">
-            Get Started
-          </button>
+          ) : (
+            <button onClick={() => navigate("/login")}>Login</button>
+          )}
         </div>
 
         {/* Mobile Toggle */}
         <button
-          className="md:hidden"
+          className="md:hidden text-slate-700 dark:text-white"
           onClick={() => setOpenMobile(!openMobile)}
         >
           {openMobile ? <FiX size={24} /> : <FiMenu size={24} />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
+      {/* 📱 Mobile Menu */}
       <AnimatePresence>
         {openMobile && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden px-6 pb-6 bg-white dark:bg-[#020617]"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="md:hidden px-6 pb-6 bg-slate-200 dark:bg-gray-900 border-t border-slate-300 dark:border-gray-700"
           >
-            {menuData.map((menu, i) => (
-              <div key={i} className="mb-4">
-                <p className="font-semibold text-slate-800 dark:text-white">
-                  {menu.title}
-                </p>
+            <div className="flex flex-col gap-4 mt-4">
+              {menuData.map((menu, i) => (
+                <button
+                  key={i}
+                  onClick={() => {
+                    navigate(menu.path);
+                    setOpenMobile(false);
+                  }}
+                  className="text-left text-slate-700 dark:text-slate-300"
+                >
+                  {menu.name}
+                </button>
+              ))}
 
-                <div className="mt-2 space-y-2 pl-3">
-                  {menu.items.map((item, idx) => (
-                    <p
-                      key={idx}
-                      className="text-sm text-slate-600 dark:text-slate-300"
-                    >
-                      {item.name}
-                    </p>
-                  ))}
-                </div>
+              {/* 🔐 Mobile Auth Section */}
+              <div className="border-t border-slate-300 dark:border-gray-700 pt-4 flex flex-col gap-3">
+                {user ? (
+                  <>
+                    <button onClick={() => navigate("/dashboard")}>
+                      Dashboard
+                    </button>
+
+                    <button onClick={() => navigate("/profile")}>
+                      Profile
+                    </button>
+
+                    <button className="text-red-500">Logout</button>
+                  </>
+                ) : (
+                  <button onClick={() => navigate("/login")}>Login</button>
+                )}
               </div>
-            ))}
-
-            <div className="mt-4 space-y-2">
-              <button className="w-full text-left">Login</button>
-              <button className="w-full py-2 bg-teal-600 text-white rounded-lg">
-                Get Started
-              </button>
             </div>
           </motion.div>
         )}
