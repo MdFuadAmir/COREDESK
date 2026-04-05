@@ -1,23 +1,21 @@
-import { Navigate } from "react-router";
+import AdminOverview from "../Admin/AdminOverview";
+import TeacherOverview from "../Teacher/TeacherOverview";
+import StudentOverview from "../Student/StudentOverview";
+import Loading from "../../../Components/Loading";
+import useRole from "../../../Hooks/useRole";
 
 const RoleRedirect = () => {
-  const user = {
-    role: "teacher", // admin | teacher | student
-  };
-
-  if (user.role === "admin") {
-    return <Navigate to="/dashboard/admin" replace />;
+  const { role, roleLoading } = useRole();
+  if (roleLoading) {
+    return <Loading />;
   }
-
-  if (user.role === "teacher") {
-    return <Navigate to="/dashboard/teacher" replace />;
-  }
-
-  if (user.role === "student") {
-    return <Navigate to="/dashboard/student" replace />;
-  }
-
-  return <Navigate to="/login" replace />;
+  return (
+    <div>
+      {role === "admin" && <AdminOverview />}
+      {role === "teacher" && <TeacherOverview />}
+      {role === "student" && <StudentOverview />}
+    </div>
+  );
 };
 
 export default RoleRedirect;

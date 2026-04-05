@@ -6,7 +6,7 @@ const StudentMenu = (closedware) => {
     <ul className="space-y-2">
       <MenuItems
         label="Overview"
-        to="/student"
+        to="/dashboard"
         icon={FaUserShield}
         onClick={closedware}
       />

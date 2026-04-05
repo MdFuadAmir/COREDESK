@@ -4,6 +4,7 @@ const MenuItems = ({ to, label, icon: Icon, onClick }) => {
   return (
     <li>
       <NavLink
+        end
         to={to}
         onClick={onClick}
         className={({ isActive }) =>

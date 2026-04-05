@@ -3,7 +3,7 @@ import { AuthContext } from "./AuthContext";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
-  onAuthStateChanged,
+  onIdTokenChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -16,41 +16,66 @@ const AuthProvider = ({ children }) => {
   const [authLoading, setAuthLoading] = useState(true);
   const googleProvider = new GoogleAuthProvider();
   //   creat user
-  const signup = (email, password) => {
+  const signup = async (email, password) => {
     setAuthLoading(true);
-    return createUserWithEmailAndPassword(auth, email, password);
+    try {
+      return await createUserWithEmailAndPassword(auth, email, password);
+    } finally {
+      setAuthLoading(false);
+    }
   };
   // login user
-  const login = (email, password) => {
+  const login = async (email, password) => {
     setAuthLoading(true);
-    return signInWithEmailAndPassword(auth, email, password);
+    try {
+      return await signInWithEmailAndPassword(auth, email, password);
+    } finally {
+      setAuthLoading(false);
+    }
   };
   //   logout
-  const logout = () => {
+  const logout = async () => {
     setAuthLoading(true);
-    return signOut(auth);
+    try {
+      await signOut(auth);
+      localStorage.removeItem("access-token");
+    } finally {
+      setAuthLoading(false);
+    }
   };
   //   update profile
-  const updateUserProfile = (profileInfo) => {
+  const updateUserProfile = async (profileInfo) => {
     setAuthLoading(true);
-    return updateProfile(auth?.currentUser, profileInfo);
+    try {
+      return await updateProfile(auth?.currentUser, profileInfo);
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   //   google login
-  const loginWithGoogle = () => {
+  const loginWithGoogle = async () => {
     setAuthLoading(true);
-    return signInWithPopup(auth, googleProvider);
+    try {
+      return await signInWithPopup(auth, googleProvider);
+    } finally {
+      setAuthLoading(false);
+    }
   };
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    const unsubscribe = onIdTokenChanged(auth, async (currentUser) => {
       if (currentUser) {
+        const token = await currentUser.getIdToken();
+        localStorage.setItem("access-token", token);
         setUser(currentUser);
       } else {
+        localStorage.removeItem("access-token");
         setUser(null);
       }
       setAuthLoading(false);
     });
+
     return () => unsubscribe();
   }, []);
 

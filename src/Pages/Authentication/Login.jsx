@@ -6,33 +6,35 @@ import { toast } from "react-toastify";
 import useAuth from "../../Hooks/useAuth";
 import useAxios from "../../Hooks/useAxios";
 
-
 const Login = () => {
-  const { login } = useAuth();
-  const axiosPublic = useAxios();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const from = location?.state?.from || "/";
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
 
+  const { login } = useAuth();
+  const axiosPublic = useAxios();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const from = location?.state?.from || "/";
+
   const onSubmit = async (data) => {
     try {
+      // 🔐 Firebase login
       await login(data.email, data.password);
+
+      // 📡 Update last login in DB (public endpoint OR backend verified endpoint)
+      await axiosPublic.patch("/users/last-login", {
+        email: data.email,
+        lastLogin: new Date(),
+      });
+
       toast.success("Login Successfully");
-      console.log("current user", data);
+
+      // 🚀 Redirect after everything completes
       navigate(from, { replace: true });
-      axiosPublic
-        .patch("/users/last-login", {
-          email: data.email,
-          lastLogin: new Date().toISOString(),
-        })
-        .catch((error) => {
-          toast.error(error.message);
-        });
     } catch (error) {
       toast.error(error.message);
     }
@@ -40,12 +42,9 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-100 dark:bg-gray-900 py-24">
-      {/* 🌊 Background Gradient Blobs */}
+      {/* 🌊 Background */}
       <div className="absolute inset-0">
-        {/* Teal Glow Top */}
         <div className="absolute -top-40 -left-40 w-125 h-125 bg-teal-400/30 blur-[120px] rounded-full"></div>
-
-        {/* Teal Glow Bottom */}
         <div className="absolute -bottom-40 -right-40 w-125 h-125 bg-teal-500/20 blur-[140px] rounded-full"></div>
       </div>
 
@@ -68,9 +67,16 @@ const Login = () => {
             name="email"
             type="email"
             register={register}
+            validation={{
+              required: "Email is required",
+              pattern: {
+                value: /\S+@\S+\.\S+/,
+                message: "Invalid email format",
+              },
+            }}
           />
           {errors.email && (
-            <p className="text-red-400 mt-1">{errors.email.message}</p>
+            <p className="text-red-400 text-sm">{errors.email.message}</p>
           )}
 
           <FloatingInput
@@ -78,9 +84,10 @@ const Login = () => {
             name="password"
             type="password"
             register={register}
+            validation={{ required: "Password is required" }}
           />
           {errors.password && (
-            <p className="text-red-400 mt-1">{errors.password.message}</p>
+            <p className="text-red-400 text-sm">{errors.password.message}</p>
           )}
 
           {/* Button */}
@@ -99,14 +106,14 @@ const Login = () => {
           <div className="flex-1 h-px bg-slate-300 dark:bg-gray-600"></div>
         </div>
 
-        {/* Social */}
+        {/* Social Login */}
         <SocialLogin />
 
         {/* Footer */}
         <p className="text-sm text-center mt-6 text-slate-500 dark:text-gray-400">
           Don’t have an account?{" "}
           <NavLink
-            to={"/register"}
+            to="/register"
             className="text-teal-600 cursor-pointer hover:underline"
           >
             Register

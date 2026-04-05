@@ -25,9 +25,6 @@ const FeaturesSection = () => {
     <section className="relative py-28 px-6 bg-linear-to-bl 
       from-slate-100 via-teal-50 to-slate-200  dark:bg-linear-to-bl 
       dark:from-[#020617] dark:via-[#0b1c1c] dark:to-[#071313] overflow-hidden transition-colors duration-500">
-      {/* 🔥 Background Glow */}
-      {/* <div className="absolute left-0 top-0 w-96 h-96 bg-teal-400/20 blur-3xl rounded-full"></div> */}
-     
 
       <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 relative z-10">
         {/* LEFT SIDE (Sticky Content) */}

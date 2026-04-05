@@ -23,9 +23,6 @@ const Workflow = () => {
       from-slate-100 via-teal-50 to-slate-200  dark:bg-linear-to-br 
       dark:from-[#020617] dark:via-[#0b1c1c] dark:to-[#071313] overflow-hidden transition-colors duration-500"
     >
-      {/* Background Glow */}
-      {/* <div className="absolute -top-50 left-1/2 -translate-x-1/2 w-80 h-80 bg-teal-400/30 blur-[120px] rounded-full  animate-[pulse_6s_ease-in-out_infinite]"></div> */}
-
       <div className="max-w-5xl mx-auto relative z-10">
         {/* Heading */}
         <motion.div

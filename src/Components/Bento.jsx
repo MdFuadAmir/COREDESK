@@ -7,10 +7,6 @@ const Bento = () => {
     <section className="relative py-28 px-6 bg-linear-to-bl 
       from-slate-100 via-teal-50 to-slate-200  dark:bg-linear-to-bl 
       dark:from-[#020617] dark:via-[#0b1c1c] dark:to-[#071313] overflow-hidden transition-colors duration-500">
-      {/* Background Glow */}
-      {/* <div className="absolute top-1/2 -translate-y-1/2 -left-60 w-80 h-120 bg-teal-400/20 blur-3xl rounded-full"></div>
-      <div className="absolute top-1/2 -translate-y-1/2 -right-60 w-80 h-120 bg-orange-400/20 blur-3xl rounded-full"></div> */}
-
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Heading */}
         <div className="text-center max-w-2xl mx-auto">

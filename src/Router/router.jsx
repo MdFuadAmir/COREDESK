@@ -8,10 +8,12 @@ import Notice from "../Pages/Notice";
 import Gallery from "../Pages/Gallery";
 import Contact from "../Components/Contact";
 import DashboardLayout from "../Layouts/DashboardLayout";
-import AdminOverview from "../Pages/Dashboard/Admin/AdminOverview";
-import TeacherOverview from "../Pages/Dashboard/Teacher/TeacherOverview";
-import StudentOverview from "../Pages/Dashboard/Student/StudentOverview";
 import RoleRedirect from "../Pages/Dashboard/RoleRedirect/RoleRedirect";
+import RoleGuard from "./RoleGuard";
+import ManageTeachers from "../Pages/Dashboard/Admin/ManageTeachers";
+import ManageStudents from "../Pages/Dashboard/Admin/ManageStudents";
+import ManageModerators from "../Pages/Dashboard/Admin/ManageModerators";
+import ManageAdmins from "../Pages/Dashboard/Admin/ManageAdmins";
 
 const router = createBrowserRouter([
   {
@@ -49,32 +51,35 @@ const router = createBrowserRouter([
     ],
   },
   {
-    path: "/dashboard",
-    element: <DashboardLayout />,
-    children: [
-      {
-        index: true,
-        element: <RoleRedirect />,
-      },
-      // 👑 Admin
-      {
-        path: "admin",
-        element: <AdminOverview />,
-      },
-
-      // 👨‍🏫 Teacher
-      {
-        path: "teacher",
-        element: <TeacherOverview />,
-      },
-
-      // 🎓 Student
-      {
-        path: "student",
-        element: <StudentOverview />,
-      },
-    ],
-  },
+  path: "/dashboard",
+  element: (
+    <RoleGuard>
+      <DashboardLayout />
+    </RoleGuard>
+  ),
+  children: [
+    {
+      index: true,
+      element: <RoleRedirect />,
+    },
+    {
+      path:'manage-teachers',
+      element: <RoleGuard allowedRoles={["admin"]}><ManageTeachers/></RoleGuard>
+    },
+    {
+      path:'manage-students',
+      element: <RoleGuard allowedRoles={["admin"]}><ManageStudents/></RoleGuard>
+    },
+    {
+      path:'manage-moderators',
+      element: <RoleGuard allowedRoles={["admin"]}><ManageModerators/></RoleGuard>
+    },
+    {
+      path:'manage-admins',
+      element: <RoleGuard allowedRoles={["admin"]}><ManageAdmins/></RoleGuard>
+    },
+  ],
+}
 ]);
 
 export default router;

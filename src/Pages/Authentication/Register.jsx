@@ -10,14 +10,12 @@ import axios from "axios";
 import { FaRegUser } from "react-icons/fa";
 
 const Register = () => {
-  const { signup, updateUserProfile } = useAuth(); // ✅ FIX
+  const { signup, updateUserProfile } = useAuth();
   const [isUploading, setIsUploading] = useState(false);
   const [profilePic, setProfilePic] = useState("");
-
   const navigate = useNavigate();
   const location = useLocation();
   const from = location?.state?.from || "/";
-
   const axiosPublic = useAxios();
 
   const {
@@ -30,62 +28,49 @@ const Register = () => {
   const handleUploadeImage = async (e) => {
     const image = e.target.files[0];
     if (!image) return;
-
     setIsUploading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append("image", image);
-
-      const imageUploadUrl = `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_image_upload_key}`;
-
-      const res = await axios.post(imageUploadUrl, formData);
-
-      setProfilePic(res?.data?.data?.display_url);
-      toast.success("Image uploaded");
-    } catch (error) {
-      toast.error("Image upload failed");
-      console.log(error);
-    } finally {
-      setIsUploading(false);
-    }
+    const formData = new FormData();
+    formData.append("image", image);
+    const imageUploadUrl = `https://api.imgbb.com/1/upload?key=${
+      import.meta.env.VITE_image_upload_key
+    }`;
+    const res = await axios.post(imageUploadUrl, formData);
+    setProfilePic(res?.data?.data?.display_url);
+    setIsUploading(false);
   };
 
   // 🚀 SUBMIT
   const onSubmit = async (data) => {
-    if (!profilePic) {
-      return toast.error("Please upload profile image");
-    }
-
     try {
-      const result = await signup(data.email, data.password);
+      const result = await signup(data?.email, data?.password);
 
       const user = result.user;
 
-      // 🧠 DB SAVE
       const userInfo = {
-        name: data.name, // ✅ FIX
+        name: data?.name,
         email: user?.email,
-        image: profilePic,
         role: "student",
-        status: "active",
+        status: "verified",
+        photoURL: profilePic,
         createdAt: new Date(),
         lastLogin: new Date(),
       };
+     
 
       const userRes = await axiosPublic.post("/users", userInfo);
 
-      if (userRes.data?.insertedId) {
-        toast.success("Account created");
+      if (userRes?.data?.insertedId || userRes?.data?.success) {
+        
+        toast.success("Your Account has been created");
       } else {
-        toast.info("User already exists");
+        toast.success("User already exists");
       }
 
-      // 🔥 UPDATE PROFILE
       await updateUserProfile({
-        displayName: data.name,
-        photoURL: profilePic,
+        displayName: data?.name,
+        photoURL: profilePic || "",
       });
+     console.log("userInfo", userInfo);
 
       toast.success("Profile updated");
 
@@ -94,7 +79,6 @@ const Register = () => {
       toast.error(error.message);
     }
   };
-
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-100 dark:bg-[#0b1c1c] py-24">
       {/* 🌊 BACKGROUND */}
@@ -145,6 +129,9 @@ const Register = () => {
             register={register}
             required
           />
+          {errors?.name && (
+            <p className="text-red-400 text-sm">Name is required</p>
+          )}
 
           <FloatingInput
             label="Email"
@@ -153,6 +140,10 @@ const Register = () => {
             register={register}
             required
           />
+          {/* ERROR */}
+          {errors?.email && (
+            <p className="text-red-400 text-sm">Email is required</p>
+          )}
 
           <FloatingInput
             label="Password"
@@ -160,18 +151,22 @@ const Register = () => {
             type="password"
             register={register}
             required
+            minLength={6}
           />
 
-          {/* ERROR */}
-          {errors?.email && (
-            <p className="text-red-400 text-sm">Email is required</p>
+          {errors?.password && (
+            <p className="text-red-400 text-sm">
+              Password must be at least 6 characters
+            </p>
           )}
 
           {/* BUTTON */}
           <button
-            disabled={isUploading}
+            disabled={isUploading || !profilePic}
             type="submit"
-            className="w-full py-2.5 rounded-lg font-medium text-white bg-teal-600 hover:bg-teal-700 transition shadow-md"
+            className={`w-full py-2.5 rounded-lg font-medium text-white transition shadow-md ${
+              isUploading ? "bg-gray-400" : "bg-teal-600 hover:bg-teal-700"
+            }`}
           >
             {isUploading ? "Please wait..." : "Register"}
           </button>

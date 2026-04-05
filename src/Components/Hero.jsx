@@ -1,6 +1,7 @@
 // eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router";
+import LocalTime from "../Utils/LocalTime";
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -97,16 +98,19 @@ const HeroSection = () => {
             {/* Chart */}
             <div className="mb-5">
               <p className="text-sm text-slate-500 mb-2">Attendance</p>
-              <div className="flex items-end gap-2 h-24">
-                {[50, 70, 40, 90, 60, 80, 65].map((h, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ height: 0 }}
-                    animate={{ height: `${h}%` }}
-                    transition={{ duration: 0.6, delay: i * 0.1 }}
-                    className="w-4 bg-teal-500 rounded"
-                  />
-                ))}
+              <div className="flex justify-around gap-6 items-center">
+                <div className="flex items-end gap-2 h-24">
+                  {[50, 70, 40, 90, 60, 80, 65].map((h, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ height: 0 }}
+                      animate={{ height: `${h}%` }}
+                      transition={{ duration: 0.6, delay: i * 0.1 }}
+                      className="w-4 bg-teal-500 rounded"
+                    />
+                  ))}
+                </div>
+                <LocalTime/>
               </div>
             </div>
 

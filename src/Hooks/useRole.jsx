@@ -1,16 +1,16 @@
 import useAuth from "./useAuth";
-import useAxiosSecure from "./useAxiosSecure";
+import useAxios from "./useAxios";
 import { useQuery } from "@tanstack/react-query";
 
 const useRole = () => {
   const { user, authLoading } = useAuth();
-  const axiosSecure = useAxiosSecure();
+  const axiosPublic = useAxios();
 
   const { data, isLoading: roleLoading } = useQuery({
     queryKey: ["user-role", user?.email],
-    enabled: !authLoading && !!user.email,
+    enabled: !authLoading && !!user?.email,
     queryFn: async () => {
-      const res = await axiosSecure.get(`/users/${user.email}`);
+      const res = await axiosPublic.get(`/users/${user.email}`);
       return res.data;
     },
   });

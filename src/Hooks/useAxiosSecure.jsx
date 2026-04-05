@@ -1,20 +1,21 @@
 import axios from "axios";
-import { getAuth } from "firebase/auth";
+
+const axiosSecure = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+});
+
+axiosSecure.interceptors.request.use((config) => {
+  const token = localStorage.getItem("access-token");
+
+  if (token) {
+    config.headers.authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
 
 const useAxiosSecure = () => {
-  const instance = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
-  });
-  instance.interceptors.request.use(async (config) => {
-    const auth = getAuth();
-    const user = auth.currentUser();
-    if (user) {
-      const token = await user.getIdToken();
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  });
-  return instance;
+  return axiosSecure;
 };
 
 export default useAxiosSecure;

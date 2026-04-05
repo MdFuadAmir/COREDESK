@@ -5,6 +5,8 @@ import { FiMenu, FiX } from "react-icons/fi";
 import Logo from "../Utils/Logo";
 import { assets } from "../assets/assets";
 import { useNavigate } from "react-router";
+import useAuth from "../Hooks/useAuth";
+import toast from "react-hot-toast";
 
 const menuData = [
   { name: "Home", path: "/" },
@@ -15,13 +17,21 @@ const menuData = [
 ];
 
 const Navbar = () => {
+  const { user, logout } = useAuth();
   const [openMobile, setOpenMobile] = useState(false);
   const [openProfile, setOpenProfile] = useState(false);
 
   const navigate = useNavigate();
 
-  // 🔐 fake auth (later replace with real)
-  const user = true;
+  const handleLogOut = () => {
+    logout()
+      .then(() => {
+        toast.success("LogOut Successfully !");
+      })
+      .catch((error) => {
+        toast.error(error.message);
+      });
+  };
 
   return (
     <nav className="fixed w-full top-0 z-50 backdrop-blur-xl bg-white/70 dark:bg-[#020617]/70 border-b border-slate-200 dark:border-slate-800">
@@ -50,7 +60,7 @@ const Navbar = () => {
               onMouseLeave={() => setOpenProfile(false)}
             >
               <img
-                src={assets.profile}
+                src={user?.photoURL || assets?.profile}
                 alt=""
                 className="w-10 h-10 rounded-full cursor-pointer border-2 border-teal-500"
               />
@@ -89,7 +99,10 @@ const Navbar = () => {
 
                       <div className="border-t border-slate-300 dark:border-gray-700 my-2"></div>
 
-                      <button className="text-left text-red-500 hover:opacity-80">
+                      <button
+                        onClick={handleLogOut}
+                        className="text-left text-red-500 hover:opacity-80"
+                      >
                         Logout
                       </button>
                     </div>
@@ -98,7 +111,13 @@ const Navbar = () => {
               </AnimatePresence>
             </div>
           ) : (
-            <button onClick={() => navigate("/login")}>Login</button>
+            <button onClick={() => navigate("/login")}>
+              <img
+                src={assets?.profile}
+                alt=""
+                className="w-10 h-10 rounded-full cursor-pointer border-2 border-teal-500"
+              />
+            </button>
           )}
         </div>
 
@@ -146,7 +165,9 @@ const Navbar = () => {
                       Profile
                     </button>
 
-                    <button className="text-red-500">Logout</button>
+                    <button onClick={handleLogOut} className="text-red-500">
+                      Logout
+                    </button>
                   </>
                 ) : (
                   <button onClick={() => navigate("/login")}>Login</button>
