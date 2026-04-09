@@ -1,21 +1,25 @@
-import { FaEye, FaBan, FaTrash, FaExclamationTriangle } from "react-icons/fa";
+import { FaEye, FaBan, FaTrash } from "react-icons/fa";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import DashboardTitle from "../../../Utils/DashboardTitle";
-import Loading from "../../../Components/Loading";
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import WarningModal from "../../../Utils/WarningModal";
 import WarningButton from "../../../Utils/WarningButton";
 import { toast } from "react-toastify";
 import UserViewModal from "../../../Utils/UserViewModal";
+import useRole from "../../../Hooks/useRole";
+import TableSearch from "../../../Utils/TableSearch";
+import ModeratorSkeleton from "../../../Skeleton/ModeratorSkeleton";
 
 const ManageStudents = () => {
   const queryClient = useQueryClient();
   const axiosSecure = useAxiosSecure();
   const [selectedModerator, setSelectedModerator] = useState(null);
   const [warningUser, setWarningUser] = useState(null);
+  const { role, roleLoading } = useRole();
+  const [searchText, setSearchText] = useState("");
 
   const warningMutation = useMutation({
     mutationFn: async (data) => {
@@ -40,6 +44,22 @@ const ManageStudents = () => {
     },
   });
 
+  const filteredStudents = moderator.filter((moderator) => {
+    const text = searchText.toLowerCase();
+
+    return (
+      moderator.name?.toLowerCase().includes(text) ||
+      moderator.email?.toLowerCase().includes(text) ||
+      moderator.role?.toLowerCase().includes(text) ||
+      String(moderator.class || "")
+        .toLowerCase()
+        .includes(text) ||
+      String(moderator.batch || "")
+        .toLowerCase()
+        .includes(text)
+    );
+  });
+
   const roleMutation = useMutation({
     mutationFn: async ({ id, role }) => {
       return axiosSecure.patch(`/users/role/${id}`, { role });
@@ -62,9 +82,17 @@ const ManageStudents = () => {
     },
   });
 
-  const userRole = "admin";
-
-  if (isLoading) return <Loading />;
+  if (isLoading || roleLoading) {
+  return (
+    <div className="p-4 md:p-8">
+      <DashboardTitle
+        title={"Manage Moderator"}
+        subTitle={"Manage all moderator easily"}
+      />
+      <ModeratorSkeleton />
+    </div>
+  );
+}
 
   return (
     <motion.div
@@ -77,6 +105,9 @@ const ManageStudents = () => {
         title={"Manage Moderator"}
         subTitle={"Manage all moderator easily"}
       />
+      <div className="mt-8">
+        <TableSearch onSearch={setSearchText} />
+      </div>
 
       {/* TABLE */}
       <div className="mt-8 overflow-x-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl">
@@ -86,14 +117,13 @@ const ManageStudents = () => {
               <th className="px-4 py-3">Moderators</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Phone</th>
-              <th className="px-4 py-3">Batch</th>
               <th className="px-4 py-3">Role</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
 
           <tbody>
-            {moderator.map((moderat, i) => (
+            {filteredStudents.map((moderat, i) => (
               <motion.tr
                 key={moderat._id}
                 initial={{ opacity: 0, y: 10 }}
@@ -125,10 +155,9 @@ const ManageStudents = () => {
                 </td>
 
                 <td className="dark:text-gray-300 px-4 py-3">10</td>
-                <td className="dark:text-gray-300 px-4 py-3">Batch-1</td>
 
                 <td className="px-4 py-3 dark:text-gray-300">
-                  {userRole === "admin" ? (
+                  {role === "admin" ? (
                     <select
                       defaultValue={moderat.role}
                       onChange={(e) =>
@@ -137,9 +166,9 @@ const ManageStudents = () => {
                           role: e.target.value,
                         })
                       }
-                      className="border px-2 py-1 rounded text-xs"
+                      className="px-2 py-1  text-xs"
                     >
-                      <option>moderat</option>
+                      <option>student</option>
                       <option>teacher</option>
                       <option>moderator</option>
                       <option>admin</option>
@@ -158,7 +187,7 @@ const ManageStudents = () => {
                   </button>
 
                   {/* <WarningButton onClick={() => setWarningUser(moderator)} /> */}
-                    <WarningButton onClick={() => setWarningUser(moderat)} />
+                  <WarningButton onClick={() => setWarningUser(moderat)} />
 
                   <button
                     onClick={() =>
@@ -178,7 +207,7 @@ const ManageStudents = () => {
                     {moderat.status === "blocked" ? "Unblock" : "Block"}
                   </button>
 
-                  {userRole === "admin" && (
+                  {role === "admin" && (
                     <button
                       onClick={() => deleteMutation.mutate(moderat._id)}
                       className="text-xs px-2 py-1 bg-gray-700 text-white rounded flex items-center gap-1"

@@ -1,21 +1,25 @@
-import { FaEye, FaBan, FaTrash, FaExclamationTriangle } from "react-icons/fa";
+import { FaEye, FaBan, FaTrash } from "react-icons/fa";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import DashboardTitle from "../../../Utils/DashboardTitle";
-import Loading from "../../../Components/Loading";
 // eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import WarningButton from "../../../Utils/WarningButton";
 import WarningModal from "../../../Utils/WarningModal";
 import UserViewModal from "../../../Utils/UserViewModal";
+import useRole from "../../../Hooks/useRole";
+import TableSearch from "../../../Utils/TableSearch";
+import TeacherSkeleton from "../../../Skeleton/TeacherSkeleton";
 
 const ManageTeachers = () => {
   const queryClient = useQueryClient();
   const axiosSecure = useAxiosSecure();
   const [selectedTeacher, setSelectedTeacher] = useState(null);
   const [warningUser, setWarningUser] = useState(null);
+  const { role, roleLoading } = useRole();
+  const [searchText, setSearchText] = useState("");
 
   const warningMutation = useMutation({
     mutationFn: async (data) => {
@@ -31,13 +35,32 @@ const ManageTeachers = () => {
 
   const { data: teachers = [], isLoading } = useQuery({
     queryKey: ["teacher"],
+    enabled: !roleLoading,
+    refetchOnWindowFocus: false,
     queryFn: async () => {
-      const res = await axiosSecure.get("/users?role=teacher");
-      const data = res.data;
-      if (Array.isArray(data)) return data;
-      if (Array.isArray(data?.data)) return data.data;
-      return [];
+      try {
+        const res = await axiosSecure.get("/users?role=teacher");
+        return Array.isArray(res.data) ? res.data : res.data?.data || [];
+      } catch (err) {
+        console.error(err);
+        return [];
+      }
     },
+  });
+  const filteredTeachers = teachers.filter((teachers) => {
+    const text = searchText.toLowerCase();
+
+    return (
+      teachers.name?.toLowerCase().includes(text) ||
+      teachers.email?.toLowerCase().includes(text) ||
+      teachers.role?.toLowerCase().includes(text) ||
+      String(teachers.class || "")
+        .toLowerCase()
+        .includes(text) ||
+      String(teachers.batch || "")
+        .toLowerCase()
+        .includes(text)
+    );
   });
 
   const roleMutation = useMutation({
@@ -62,9 +85,17 @@ const ManageTeachers = () => {
     },
   });
 
-  const userRole = "admin";
-
-  if (isLoading) return <Loading />;
+  if (isLoading || roleLoading) {
+    return (
+      <div className="p-4 md:p-8">
+        <DashboardTitle
+          title={"Manage Teachers"}
+          subTitle={"Manage all teachers easily"}
+        />
+        <TeacherSkeleton />
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -77,6 +108,9 @@ const ManageTeachers = () => {
         title={"Manage Teachers"}
         subTitle={"Manage all teachers easily"}
       />
+      <div className="mt-8">
+        <TableSearch onSearch={setSearchText} />
+      </div>
 
       {/* TABLE */}
       <div className="mt-8 overflow-x-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl">
@@ -92,7 +126,7 @@ const ManageTeachers = () => {
           </thead>
 
           <tbody>
-            {teachers.map((teacher, i) => (
+            {filteredTeachers.map((teacher, i) => (
               <motion.tr
                 key={teacher._id}
                 initial={{ opacity: 0, y: 10 }}
@@ -125,7 +159,7 @@ const ManageTeachers = () => {
                 <td className="dark:text-gray-300">2365772536575</td>
 
                 <td className="px-4 py-3 dark:text-gray-300">
-                  {userRole === "admin" ? (
+                  {role === "admin" ? (
                     <select
                       defaultValue={teacher.role}
                       onChange={(e) =>
@@ -134,9 +168,10 @@ const ManageTeachers = () => {
                           role: e.target.value,
                         })
                       }
-                      className="border px-2 py-1 rounded text-xs"
+                      className="px-2 py-1  text-xs"
                     >
                       <option>teacher</option>
+                      <option>student</option>
                       <option>teacher</option>
                       <option>moderator</option>
                       <option>admin</option>
@@ -174,7 +209,7 @@ const ManageTeachers = () => {
                     {teacher.status === "blocked" ? "Unblock" : "Block"}
                   </button>
 
-                  {userRole === "admin" && (
+                  {role === "admin" && (
                     <button
                       onClick={() => deleteMutation.mutate(teacher._id)}
                       className="text-xs px-2 py-1 bg-gray-700 text-white rounded flex items-center gap-1"

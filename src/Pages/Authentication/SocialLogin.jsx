@@ -15,6 +15,7 @@ const SocialLogin = () => {
     try {
       const result = await loginWithGoogle();
       const user = result.user;
+     
 
       // Backend payload
       const userInfo = {
@@ -39,6 +40,8 @@ const SocialLogin = () => {
       toast.error(error.message || "Login failed!");
     }
   };
+
+
 
   return (
     <div className="flex flex-col gap-3 mt-4">

@@ -1,34 +1,32 @@
-import { FaEye, FaBan, FaTrash, FaExclamationTriangle } from "react-icons/fa";
+// eslint-disable-next-line no-unused-vars
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { FaEye, FaBan, FaTrash } from "react-icons/fa";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import DashboardTitle from "../../../Utils/DashboardTitle";
 import Loading from "../../../Components/Loading";
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
 import WarningButton from "../../../Utils/WarningButton";
 import WarningModal from "../../../Utils/WarningModal";
-import { toast } from "react-toastify";
 import UserViewModal from "../../../Utils/UserViewModal";
+import useRole from "../../../Hooks/useRole";
+import TableSearch from "../../../Utils/TableSearch";
+import StudentTableSkeleton from "../../../Skeleton/StudentTableSkeleton";
 
 const ManageStudents = () => {
   const queryClient = useQueryClient();
   const axiosSecure = useAxiosSecure();
+
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [warningUser, setWarningUser] = useState(null);
+  const { role, roleLoading } = useRole();
+  const [searchText, setSearchText] = useState("");
 
-  const warningMutation = useMutation({
-    mutationFn: async (data) => {
-      return axiosSecure.post("/warnings", data);
-    },
-    onSuccess: () => {
-      toast.success("Warning sent successfully ✅");
-    },
-    onError: () => {
-      toast.error("Failed to send warning ❌");
-    },
-  });
+  // track selected class per row (important)
+  const [classMap, setClassMap] = useState({});
 
+  // ================== DATA FETCH ==================
   const { data: students = [], isLoading } = useQuery({
     queryKey: ["students"],
     queryFn: async () => {
@@ -37,6 +35,30 @@ const ManageStudents = () => {
       if (Array.isArray(data)) return data;
       if (Array.isArray(data?.data)) return data.data;
       return [];
+    },
+  });
+
+  const { data: classes = [] } = useQuery({
+    queryKey: ["classes"],
+    queryFn: async () => (await axiosSecure.get("/classes")).data || [],
+  });
+
+  const { data: batches = [] } = useQuery({
+    queryKey: ["batches"],
+    queryFn: async () => (await axiosSecure.get("/batches")).data || [],
+  });
+
+  // ================== MUTATIONS ==================
+  const classBatchMutation = useMutation({
+    mutationFn: async ({ id, classId, batchId }) => {
+      return axiosSecure.patch(`/users/class-batch/${id}`, {
+        classId,
+        batchId,
+      });
+    },
+    onSuccess: () => {
+      toast.success("Updated ✅");
+      queryClient.invalidateQueries(["students"]);
     },
   });
 
@@ -52,7 +74,6 @@ const ManageStudents = () => {
     onSuccess: () => queryClient.invalidateQueries(["students"]),
   });
 
-  // 🔹 Block / Unblock
   const statusMutation = useMutation({
     mutationFn: async ({ id, status }) => {
       return axiosSecure.patch(`/users/status/${id}`, { status });
@@ -62,9 +83,30 @@ const ManageStudents = () => {
     },
   });
 
-  const userRole = "admin";
+  // ================== SEARCH ==================
+  const filteredStudents = students.filter((student) => {
+    const text = searchText.toLowerCase();
 
-  if (isLoading) return <Loading />;
+    return (
+      student.name?.toLowerCase().includes(text) ||
+      student.email?.toLowerCase().includes(text) ||
+      student.role?.toLowerCase().includes(text)
+    );
+  });
+
+
+    if (isLoading || roleLoading) {
+    return (
+      <div className="p-4 md:p-8">
+        <DashboardTitle
+          title={"Manage Teachers"}
+          subTitle={"Manage all teachers easily"}
+        />
+        <StudentTableSkeleton />
+      </div>
+    );
+  }
+
 
   return (
     <motion.div
@@ -78,130 +120,187 @@ const ManageStudents = () => {
         subTitle={"Manage all students easily"}
       />
 
+      <div className="mt-8">
+        <TableSearch onSearch={setSearchText} />
+      </div>
+
       {/* TABLE */}
       <div className="mt-8 overflow-x-auto bg-white dark:bg-gray-800 rounded-2xl shadow-2xl">
         <table className="table w-full">
           <thead className="bg-slate-200 dark:bg-gray-700 text-sm md:text-base dark:text-white">
             <tr>
-              <th className="px-4 py-3">Student</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Class</th>
-              <th className="px-4 py-3">Batch</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3">Actions</th>
+              <th>Student</th>
+              <th>Status</th>
+              <th>Class</th>
+              <th>Batch</th>
+              <th>Role</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
           <tbody>
-            {students.map((student, i) => (
-              <motion.tr
-                key={student._id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-                className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
-              >
-                <td className="px-4 py-3 flex items-center gap-3">
-                  <img
-                    src={student.photoURL}
-                    className="w-8 h-8 md:w-10 md:h-10 rounded-full"
-                  />
-                  <div>
-                    <p className="dark:text-gray-200">{student.name}</p>
-                    <p className="text-xs text-gray-500">{student.email}</p>
-                  </div>
-                </td>
+            {filteredStudents.map((student, i) => {
+              const selectedClassId =
+                classMap[student._id] || student.classId || "";
 
-                <td className="px-4 py-3">
-                  <span
-                    className={`text-[10px] md:text-xs px-2 py-1 rounded ${
-                      student.status === "blocked"
-                        ? "badge badge-error"
-                        : "badge badge-success"
-                    }`}
-                  >
-                    {student.status}
-                  </span>
-                </td>
+              const filteredBatches = batches.filter(
+                (b) => b.classId?.toString() === selectedClassId?.toString(),
+              );
 
-                <td className="dark:text-gray-300 px-4 py-3">10</td>
-                <td className="dark:text-gray-300 px-4 py-3">Batch-1</td>
+              return (
+                <motion.tr
+                  key={student._id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="border-b hover:bg-gray-50 dark:hover:bg-gray-700 dark:text-gray-200"
+                >
+                  {/* STUDENT */}
+                  <td className="px-4 py-3 flex items-center gap-3">
+                    <img
+                      src={student.photoURL}
+                      className="w-8 h-8 md:w-10 md:h-10 rounded-full"
+                    />
+                    <div>
+                      <p className="dark:text-gray-200">{student.name}</p>
+                      <p className="text-xs text-gray-500">{student.email}</p>
+                    </div>
+                  </td>
 
-                <td className="px-4 py-3 dark:text-gray-300">
-                  {userRole === "admin" ? (
+                  {/* STATUS */}
+                  <td className="px-4 py-3">
+                    <span
+                      className={`text-[10px] md:text-xs px-2 py-1 rounded ${
+                        student.status === "blocked"
+                          ? "badge badge-error"
+                          : "badge badge-success"
+                      }`}
+                    >
+                      {student.status}
+                    </span>
+                  </td>
+
+                  {/* CLASS */}
+                  <td className="px-4 py-3">
                     <select
-                      defaultValue={student.role}
-                      onChange={(e) =>
-                        roleMutation.mutate({
+                      value={selectedClassId}
+                      onChange={(e) => {
+                        const classId = e.target.value;
+
+                        setClassMap((prev) => ({
+                          ...prev,
+                          [student._id]: classId,
+                        }));
+
+                        classBatchMutation.mutate({
                           id: student._id,
-                          role: e.target.value,
+                          classId,
+                          batchId: "",
+                        });
+                      }}
+                    >
+                      <option value="">Select Class</option>
+                      {classes.map((c) => (
+                        <option key={c._id} value={c._id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+
+                  {/* BATCH */}
+                  <td className="px-4 py-3">
+                    <select
+                      value={student.batchId || ""}
+                      onChange={(e) =>
+                        classBatchMutation.mutate({
+                          id: student._id,
+                          classId: selectedClassId,
+                          batchId: e.target.value,
                         })
                       }
-                      className="border px-2 py-1 rounded text-xs"
                     >
-                      <option>student</option>
-                      <option>teacher</option>
-                      <option>moderator</option>
-                      <option>admin</option>
+                      <option value="">Select Batch</option>
+
+                      {filteredBatches.map((b) => (
+                        <option key={b._id} value={b._id}>
+                          {b.name}
+                        </option>
+                      ))}
                     </select>
-                  ) : (
-                    student.role
-                  )}
-                </td>
+                  </td>
 
-                <td className="flex gap-2">
-                  <button
-                    onClick={() => setSelectedStudent(student)}
-                    className="text-xs px-2 py-1 bg-blue-500 text-white rounded flex items-center gap-1"
-                  >
-                    <FaEye /> View
-                  </button>
-                  <WarningButton onClick={() => setWarningUser(student)} />
+                  {/* ROLE */}
+                  <td className="px-4 py-3">
+                    {role === "admin" ? (
+                      <select
+                        defaultValue={student.role}
+                        onChange={(e) =>
+                          roleMutation.mutate({
+                            id: student._id,
+                            role: e.target.value,
+                          })
+                        }
+                      >
+                        <option>student</option>
+                        <option>teacher</option>
+                        <option>moderator</option>
+                        <option>admin</option>
+                      </select>
+                    ) : (
+                      student.role
+                    )}
+                  </td>
 
-                  <button
-                    onClick={() =>
-                      statusMutation.mutate({
-                        id: student._id,
-                        status:
-                          student.status === "blocked" ? "verified" : "blocked",
-                      })
-                    }
-                    className={`text-[10px] md:text-xs px-2 py-1 rounded flex items-center gap-1 ${
-                      student.status === "blocked"
-                        ? "bg-green-500 text-white"
-                        : "bg-red-500 text-white"
-                    }`}
-                  >
-                    <FaBan />
-                    {student.status === "blocked" ? "Unblock" : "Block"}
-                  </button>
-
-                  {userRole === "admin" && (
-                    <button
-                      onClick={() => deleteMutation.mutate(student._id)}
-                      className="text-xs px-2 py-1 bg-gray-700 text-white rounded flex items-center gap-1"
-                    >
-                      <FaTrash /> Delete
+                  {/* ACTIONS */}
+                  <td className="flex gap-2">
+                    <button onClick={() => setSelectedStudent(student)}>
+                      <FaEye />
                     </button>
-                  )}
-                </td>
-              </motion.tr>
-            ))}
+
+                    <WarningButton onClick={() => setWarningUser(student)} />
+
+                    <button
+                      onClick={() =>
+                        statusMutation.mutate({
+                          id: student._id,
+                          status:
+                            student.status === "blocked"
+                              ? "verified"
+                              : "blocked",
+                        })
+                      }
+                    >
+                      <FaBan />
+                    </button>
+
+                    {role === "admin" && (
+                      <button
+                        onClick={() => deleteMutation.mutate(student._id)}
+                      >
+                        <FaTrash />
+                      </button>
+                    )}
+                  </td>
+                </motion.tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
 
-      {/* MODAL */}
+      {/* MODALS */}
       <UserViewModal
         isOpen={!!selectedStudent}
         onClose={() => setSelectedStudent(null)}
         user={selectedStudent}
       />
+
       <WarningModal
         isOpen={!!warningUser}
         onClose={() => setWarningUser(null)}
         onSubmit={(message) => {
-          warningMutation.mutate({
+          axiosSecure.post("/warnings", {
             userId: warningUser._id,
             message,
           });

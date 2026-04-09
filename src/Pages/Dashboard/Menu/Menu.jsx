@@ -7,6 +7,7 @@ import MenuItems from "./MenuItems";
 import { CgLogOut } from "react-icons/cg";
 import useRole from "../../../Hooks/useRole";
 import useAuth from "../../../Hooks/useAuth";
+import ModeratorMenu from "./ModeratorMenu";
 
 const Menu = () => {
   const { role, roleLoading } = useRole();
@@ -35,6 +36,7 @@ const Menu = () => {
       <div className="flex-1 overflow-y-auto scroll-smooth no-scrollbar px-4 mt-4">
         <ul className="space-y-3 dark:text-white">
           {role === "admin" && <AdminMenu />}
+          {role === "moderator" && <ModeratorMenu />}
           {role === "teacher" && <TeacherMenu />}
           {role === "student" && <StudentMenu />}
 

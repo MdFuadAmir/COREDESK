@@ -12,19 +12,32 @@ const AdminMenu = ({ onClick }) => {
   const toggle = (name) => {
     setOpen(open === name ? null : name);
   };
-
   useEffect(() => {
     const path = location.pathname;
 
-    if (
-      path.includes("manage-teachers") ||
-      path.includes("manage-students") ||
-      path.includes("manage-moderators") ||
-      path.includes("manage-admins")
-    ) {
+    const userRoutes = [
+      "manage-teachers",
+      "manage-students",
+      "manage-moderators",
+      "manage-admins",
+    ];
+
+    const academicRoutes = [
+      "manage-classes",
+      "manage-subjects",
+      "manage-batches",
+      "assign-teacher",
+      "schedule",
+      "attendance",
+      "exams",
+      "results",
+      "manage-groups",
+    ];
+
+    if (userRoutes.some((route) => path.includes(route))) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setOpen("users");
-    } else if (path.includes("classes") || path.includes("subjects")) {
+    } else if (academicRoutes.some((route) => path.includes(route))) {
       setOpen("academic");
     } else {
       setOpen(null);
@@ -43,7 +56,7 @@ const AdminMenu = ({ onClick }) => {
         />
 
         {/* 👥 USERS DROPDOWN */}
-        <li>
+        <div>
           <button
             onClick={() => toggle("users")}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800"
@@ -90,10 +103,10 @@ const AdminMenu = ({ onClick }) => {
               </motion.div>
             )}
           </AnimatePresence>
-        </li>
+        </div>
 
         {/* 📚 ACADEMIC DROPDOWN */}
-        <li>
+        <div>
           <button
             onClick={() => toggle("academic")}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-800"
@@ -120,19 +133,66 @@ const AdminMenu = ({ onClick }) => {
                 className="ml-5 mt-2 space-y-2 overflow-hidden"
               >
                 <MenuItems
-                  label={"Classes"}
-                  to={"/dashboard/classes"}
+                  label="Classes"
+                  to="/dashboard/manage-classes"
                   onClick={onClick}
                 />
                 <MenuItems
-                  label={"Subjects"}
-                  to={"/dashboard/subjects"}
+                  label="Groups"
+                  to="/dashboard/manage-groups"
+                  onClick={onClick}
+                />
+                <MenuItems
+                  label="Subjects"
+                  to="/dashboard/manage-subjects"
+                  onClick={onClick}
+                />
+
+                <MenuItems
+                  label="Batches"
+                  to="/dashboard/manage-batches"
+                  onClick={onClick}
+                />
+                <MenuItems
+                  label="Assign Teacher"
+                  to="/dashboard/assign-teacher"
+                  onClick={onClick}
+                />
+                <MenuItems
+                  label="Schedule"
+                  to="/dashboard/schedule"
+                  onClick={onClick}
+                />
+                <MenuItems
+                  label="Attendance"
+                  to="/dashboard/attendance"
+                  onClick={onClick}
+                />
+                <MenuItems
+                  label="Exams"
+                  to="/dashboard/exams"
+                  onClick={onClick}
+                />
+                <MenuItems
+                  label="Results"
+                  to="/dashboard/results"
                   onClick={onClick}
                 />
               </motion.div>
             )}
           </AnimatePresence>
-        </li>
+        </div>
+
+        <MenuItems label="Fees" to="/dashboard/manage-fees" onClick={onClick} />
+        <MenuItems
+          label="Notice"
+          to="/dashboard/manage-notice"
+          onClick={onClick}
+        />
+
+        <MenuItems label="Reports" to="/dashboard/reports" onClick={onClick} />
+
+        <MenuItems label="Gallery" to="/dashboard/gallery" onClick={onClick} />
       </ul>
     </div>
   );
